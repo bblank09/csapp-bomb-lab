@@ -1,4 +1,4 @@
-# CS:APP Bomb Lab
+# CSAPP Bomb Lab
 
 นายสุภโชค จุลอุภัย 6710504425
 
