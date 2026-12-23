@@ -1,3 +1,8 @@
+# CS:APP Bomb Lab
+
+นายสุภโชค จุลอุภัย 6710504425
+
+เปิดโปรแกรมจากโฟลเดอร์หลักด้วย `gdb ./bomb/bomb` และเก็บคำตอบทั้งหมดไว้ใน `answers.txt`
 
 ## Phase 1: String Comparison
 
@@ -14,7 +19,7 @@
 - `disassemble phase_1` : แสดงคำสั่ง Assembly
 - `break phase_1` : กำหนดจุดหยุดที่ฟังก์ชัน phase_1
 - `break explode_bomb` : กำหนดจุดหยุดที่ฟังก์ชัน explode_bomb
-- `x/s 0x402400` : อ่านข้อความจากตำแหน่งหน่วยความจำที่พบ
+- `x/s 0x402400` : อ่านข้อความจากตำแหน่งหน่วยความจำที่พบ ได้ข้อความ `Border relations with Canada have never been better.` ซึ่งเป็นข้อความที่โปรแกรมใช้เปรียบเทียบ จึงนำมาเป็นคำตอบ
 - `run` : เริ่มการทำงานของโปรแกรม
 - `continue` : ให้โปรแกรมทำงานต่อจาก Breakpoint
 
@@ -25,7 +30,6 @@ Border relations with Canada have never been better.
 ### 4. Testing Result
 
 Phase 1 defused. How about the next one?
-
 
 
 ## Phase 2: Number Sequence
@@ -42,7 +46,17 @@ Phase 1 defused. How about the next one?
 
 ### 2. GDB Commands
 
-- `disassemble phase_2` : แสดงคำสั่ง Assembly ของ Phase 2 เพื่อวิเคราะห์เงื่อนไขและการวนซ้ำ
+- `disassemble phase_2` : แสดงคำสั่ง Assembly ของ Phase 2 เพื่อวิเคราะห์เงื่อนไขและการวนซ้ำ ส่วนสำคัญที่พบคือ
+
+```
+400f0a: cmpl   $0x1,(%rsp)
+400f17: mov    -0x4(%rbx),%eax
+400f1a: add    %eax,%eax
+400f1c: cmp    %eax,(%rbx)
+```
+
+บรรทัดแรกบอกว่าตัวเลขตัวแรกคือ 1 ส่วนสามบรรทัดถัดมาคือการนำตัวก่อนหน้ามาคูณ 2 แล้วเทียบกับตัวปัจจุบัน จึงคำนวณต่อได้เป็น 2, 4, 8, 16 และ 32
+
 - `run answers.txt` : ทดสอบคำตอบที่บันทึกไว้ในไฟล์
 
 ### 3. Answer
@@ -53,9 +67,6 @@ Phase 1 defused. How about the next one?
 ### 4. Testing Result
 
 That's number 2. Keep going!
-
-
-
 
 
 ## Phase 3: Switch Case and Jump Table
@@ -73,9 +84,9 @@ That's number 2. Keep going!
 ### 2. GDB Commands
 
 - `disassemble phase_3` : วิเคราะห์คำสั่ง Assembly
-- `x/s 0x4025cf` : ตรวจสอบ Format String
-- `x/8gx 0x402470` : อ่าน Address ทั้ง 8 รายการใน Jump Table
-- `p/d 0xcf` : แปลงค่าฐาน 16 เป็นฐาน 10
+- `x/s 0x4025cf` : ตรวจสอบ Format String ได้ `%d %d` จึงรู้ว่าต้องใส่ตัวเลข 2 ตัว
+- `x/8gx 0x402470` : อ่าน Address ทั้ง 8 รายการใน Jump Table โดยรายการแรกคือ `0x400f7c` เป็นตำแหน่งที่จะกระโดดไปเมื่อตัวเลขตัวแรกเป็น 0
+- `p/d 0xcf` : แปลงค่าฐาน 16 เป็นฐาน 10 ได้ 207 ซึ่งเป็นตัวเลขตัวที่สอง
 - `run answers.txt` : ทดสอบคำตอบ
 
 ### 3. Answer
@@ -83,11 +94,9 @@ That's number 2. Keep going!
 0 207
 
 
-
 ### 4. Testing Result
 
 Halfway there!
-
 
 
 ## Phase 4: Recursion and Binary Search
@@ -106,8 +115,17 @@ Halfway there!
 
 ### 2. GDB Commands
 
-- `disassemble phase_4` : วิเคราะห์เงื่อนไขของ Phase 4
-- `disassemble func4` : วิเคราะห์การทำงานของฟังก์ชัน Recursive
+- `disassemble phase_4` : วิเคราะห์เงื่อนไขของ Phase 4 ส่วนสำคัญที่พบคือ
+
+```
+40102e: cmpl   $0xe,0x8(%rsp)
+40104d: test   %eax,%eax
+401051: cmpl   $0x0,0xc(%rsp)
+```
+
+แปลว่าตัวแรกต้องไม่เกิน 14 ค่าที่ `func4` คืนมาต้องเป็น 0 และตัวที่สองต้องเป็น 0
+
+- `disassemble func4` : วิเคราะห์การทำงานของฟังก์ชัน Recursive พบว่าถ้าค่ากึ่งกลางเท่ากับตัวเลขที่ใส่ ฟังก์ชันจะคืนค่า 0 โดยไม่เรียกตัวเองต่อ จึงเลือกใช้ 7
 - `run answers.txt` : ทดสอบคำตอบ
 
 ### 3. Answer
@@ -118,7 +136,6 @@ Halfway there!
 ### 4. Testing Result
 
 So you got that one. Try this one.
-
 
 
 ## Phase 5: Bitwise AND and Character Mapping
@@ -138,9 +155,9 @@ So you got that one. Try this one.
 ### 2. GDB Commands
 
 - `disassemble phase_5` : วิเคราะห์คำสั่ง Assembly
-- `x/s 0x40245e` : อ่านข้อความเป้าหมาย
-- `x/16cb 0x4024b0` : อ่านตัวอักษรทั้ง 16 ตัวใน Lookup Table
-- `x/s 0x4024b0` : ตรวจสอบ Lookup Table ในรูปแบบ String
+- `x/s 0x40245e` : อ่านข้อความเป้าหมาย ได้ `flyers`
+- `x/16cb 0x4024b0` : อ่านตัวอักษรทั้ง 16 ตัวใน Lookup Table ได้ `maduiersnfotvbyl` แล้วนำมานับตำแหน่งของตัวอักษรในคำว่า flyers
+- `x/s 0x4024b0` : ตรวจสอบ Lookup Table ในรูปแบบ String จะมีข้อความอื่นต่อท้ายมาด้วย จึงใช้แค่ 16 ตัวแรก
 - `run answers.txt` : ทดสอบคำตอบ
 
 ### 3. Answer
@@ -148,11 +165,9 @@ So you got that one. Try this one.
 ionefg
 
 
-
 ### 4. Testing Result
 
 Good work! On to the next...
-
 
 
 ## Phase 6: Linked List and Sorting
@@ -183,7 +198,7 @@ Good work! On to the next...
 ### 2. GDB Commands
 
 - `disassemble phase_6` : วิเคราะห์ Assembly และเงื่อนไขการจัดเรียง Linked List
-- `x/24wx 0x6032d0` : ตรวจสอบข้อมูลในหน่วยความจำของทั้ง 6 Nodes
+- `x/24wx 0x6032d0` : ตรวจสอบข้อมูลในหน่วยความจำของทั้ง 6 Nodes ในแต่ละแถว ค่าแรกคือ Value ค่าที่สองคือหมายเลข Node และค่าที่สามคือ Address ของ Node ถัดไป จึงนำค่าแรกมาเรียงจากมากไปน้อย
 - `run answers.txt` : ทดสอบคำตอบทั้งหมด
 
 ### 3. Answer
@@ -196,7 +211,6 @@ Good work! On to the next...
 Congratulations! You've defused the bomb!
 
 
-
 ## Conclusion
 
 จากการทำ CS:APP Bomb Lab สามารถวิเคราะห์และปลดชนวนระเบิดครบทั้ง 6 Phase ได้สำเร็จโดยใช้ GDB เพื่อวิเคราะห์คำสั่ง Assembly ตรวจสอบ Register และอ่านข้อมูลในหน่วยความจำ
@@ -205,6 +219,7 @@ Congratulations! You've defused the bomb!
 
 ผลการทดสอบสุดท้าย
 
+```
 Congratulations! You've defused the bomb!
 [Inferior 1 (process 22721) exited normally]
-
+```
