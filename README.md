@@ -118,6 +118,7 @@ Halfway there!
 
 ```
 40102e: cmpl   $0xe,0x8(%rsp)
+401033: jbe    40103a <phase_4+0x2e>
 40104d: test   %eax,%eax
 401051: cmpl   $0x0,0xc(%rsp)
 ```
